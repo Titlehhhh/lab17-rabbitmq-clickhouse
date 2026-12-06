@@ -1,0 +1,59 @@
+name: lab17-rabbitmq
+
+x-rabbitmq-common: &rabbitmq-common
+  image: rabbitmq:4.4.1-management-alpine
+  restart: unless-stopped
+  environment:
+    # Один и тот же cookie обязателен для всех узлов кластера.
+    RABBITMQ_ERLANG_COOKIE: "lab17-rabbitmq-cookie-2026"
+    # Учётная запись создаётся только при первом старте (пустой volume).
+    # Значения берутся из .env в корне репозитория (см. .env.example).
+    RABBITMQ_DEFAULT_USER: "${RABBITMQ_USER}"
+    RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASS}"
+    RABBITMQ_DEFAULT_VHOST: "/"
+  healthcheck:
+    test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+    interval: 10s
+    timeout: 10s
+    retries: 12
+    start_period: 40s
+  stop_grace_period: 30s
+
+services:
+  rabbit1:
+    <<: *rabbitmq-common
+    hostname: rabbit1
+    container_name: lab17-rabbit1
+    ports:
+      - "127.0.0.1:5672:5672"     # AMQP
+      - "127.0.0.1:15672:15672"   # Management UI
+    volumes:
+      - rabbit1-data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+
+  rabbit2:
+    <<: *rabbitmq-common
+    hostname: rabbit2
+    container_name: lab17-rabbit2
+    ports:
+      - "127.0.0.1:5673:5672"
+      - "127.0.0.1:15673:15672"
+    volumes:
+      - rabbit2-data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+
+  rabbit3:
+    <<: *rabbitmq-common
+    hostname: rabbit3
+    container_name: lab17-rabbit3
+    ports:
+      - "127.0.0.1:5674:5672"
+      - "127.0.0.1:15674:15672"
+    volumes:
+      - rabbit3-data:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+
+volumes:
+  rabbit1-data:
+  rabbit2-data:
+  rabbit3-data:

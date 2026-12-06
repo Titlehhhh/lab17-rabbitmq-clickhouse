@@ -1,3 +1,10 @@
+"""Публикация заказов в кворумную очередь RabbitMQ с publisher confirms.
+
+Использование:
+    python demo_producer.py [port] [count]
+
+По умолчанию: port=5672 (rabbit1), count=1000.
+"""
 import json
 import os
 import sys
@@ -41,6 +48,7 @@ def main() -> None:
     )
     channel.queue_bind(queue=QUEUE, exchange=EXCHANGE, routing_key=ROUTING_KEY)
 
+    # Publisher confirms: basic_publish блокируется до подтверждения брокером.
     channel.confirm_delivery()
 
     published = 0

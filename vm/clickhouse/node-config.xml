@@ -1,0 +1,77 @@
+<clickhouse>
+    <!-- Слушаем все интерфейсы: узлы должны видеть друг друга по сети -->
+    <listen_host>0.0.0.0</listen_host>
+
+    <!-- Собственный адрес узла для межсерверной репликации -->
+    <interserver_http_host>__HOST__</interserver_http_host>
+    <interserver_http_port>9009</interserver_http_port>
+
+    <!-- Ограничения под 3 ГБ RAM на узел -->
+    <max_server_memory_usage>2147483648</max_server_memory_usage>
+    <mark_cache_size>268435456</mark_cache_size>
+    <max_connections>200</max_connections>
+
+    <logger>
+        <level>information</level>
+    </logger>
+
+    <!-- Топология: 2 шарда, в каждом 2 реплики -->
+    <remote_servers>
+        <cluster_2S_2R>
+            <shard>
+                <internal_replication>true</internal_replication>
+                <replica>
+                    <host>192.168.77.11</host>
+                    <port>9000</port>
+                </replica>
+                <replica>
+                    <host>192.168.77.13</host>
+                    <port>9000</port>
+                </replica>
+            </shard>
+            <shard>
+                <internal_replication>true</internal_replication>
+                <replica>
+                    <host>192.168.77.12</host>
+                    <port>9000</port>
+                </replica>
+                <replica>
+                    <host>192.168.77.14</host>
+                    <port>9000</port>
+                </replica>
+            </shard>
+        </cluster_2S_2R>
+    </remote_servers>
+
+    <!-- Роль конкретного узла. Подставляется при развёртывании -->
+    <macros>
+        <cluster>cluster_2S_2R</cluster>
+        <shard>__SHARD__</shard>
+        <replica>__REPLICA__</replica>
+    </macros>
+
+    <!-- Координация через ClickHouse Keeper -->
+    <zookeeper>
+        <node>
+            <host>192.168.77.21</host>
+            <port>9181</port>
+        </node>
+        <node>
+            <host>192.168.77.22</host>
+            <port>9181</port>
+        </node>
+        <node>
+            <host>192.168.77.23</host>
+            <port>9181</port>
+        </node>
+        <session_timeout_ms>10000</session_timeout_ms>
+    </zookeeper>
+
+    <!-- Очередь распределённых DDL -->
+    <distributed_ddl>
+        <path>/clickhouse/task_queue/ddl</path>
+    </distributed_ddl>
+
+    <!-- Для демонстрации: вставка через Distributed выполняется сразу, а не в фоне -->
+    <distributed_foreground_insert>1</distributed_foreground_insert>
+</clickhouse>

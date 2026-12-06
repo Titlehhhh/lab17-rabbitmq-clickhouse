@@ -30,7 +30,7 @@ def main():
         received += 1
         if received <= 5 or received % 100 == 0:
             print(
-                f"[+{time.time() - started:7.2f}s] {received}: {body.decode()}",
+                f"[+{time.time() - started:7.2f}s] received {received}: {body.decode()[:100]}",
                 flush=True,
             )
         time.sleep(delay_ms / 1000)

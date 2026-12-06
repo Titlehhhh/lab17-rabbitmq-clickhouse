@@ -1,12 +1,3 @@
-"""Потребитель кворумной очереди RabbitMQ с ручным подтверждением (manual ack).
-
-Использование:
-    python demo_consumer.py [port] [max_messages] [delay_ms]
-
-По умолчанию: port=5673 (rabbit2), max_messages=0 (без ограничения), delay_ms=0.
-delay_ms имитирует время обработки сообщения — нужен, чтобы очередь не пустела
-во время демонстрации отказа лидера.
-"""
 import os
 import sys
 import time
@@ -58,17 +49,13 @@ def main() -> None:
         global count
         count += 1
         elapsed = time.time() - started_at
-        # Метка времени нужна, чтобы по логу было видно паузу в доставке
-        # при отказе лидера (см. отчёт по отказоустойчивости).
         if count <= 5 or count % 100 == 0:
             print(
                 f"[+{elapsed:7.2f}s] received {count}: {body.decode()[:100]}",
                 flush=True,
             )
-        # Имитация обработки: сообщение считается неподтверждённым, пока не ack.
         if delay_ms:
             time.sleep(delay_ms / 1000.0)
-        # Ручной ack: сообщение удаляется из очереди только после обработки.
         ch.basic_ack(delivery_tag=method.delivery_tag)
         if max_messages and count >= max_messages:
             ch.stop_consuming()

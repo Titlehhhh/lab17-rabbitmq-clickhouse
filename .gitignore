@@ -16,6 +16,7 @@ vm/seed/
 
 # Python
 __pycache__/
+*.pyc
 *.py[cod]
 .venv/
 

@@ -1,6 +1,10 @@
+import base64
 import json
+import os
 import subprocess
 import sys
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 CONTAINER = "lab17-rabbit1"
 NODES = ("rabbit@rabbit1", "rabbit@rabbit2", "rabbit@rabbit3")
@@ -51,6 +55,28 @@ def short(text, limit=300):
 def print_section(title):
     print()
     print(f"== {title} ==")
+
+
+def http_overview():
+    print_section("HTTP API overview")
+    user = os.environ.get("RABBITMQ_USER")
+    password = os.environ.get("RABBITMQ_PASS")
+    if not user or not password:
+        print("RABBITMQ_USER / RABBITMQ_PASS не заданы — раздел пропущен.")
+        return
+    token = base64.b64encode(f"{user}:{password}".encode()).decode("ascii")
+    request = Request(
+        "http://127.0.0.1:15672/api/overview",
+        headers={"Authorization": f"Basic {token}"},
+    )
+    try:
+        with urlopen(request, timeout=10) as response:
+            overview = json.loads(response.read().decode("utf-8", "replace"))
+    except (URLError, OSError, json.JSONDecodeError) as exc:
+        print(f"HTTP API недоступен: {exc}")
+        return
+    for key in ("rabbitmq_version", "cluster_name", "erlang_version"):
+        print(f"{key}: {overview.get(key, '?')}")
 
 
 def main():
@@ -153,9 +179,7 @@ def main():
     check(q_messages.isdigit(), "сообщений в очереди", f"{q_messages or '?'}")
 
     print_section("quorum_status")
-    proc = docker_exec(
-        "rabbitmq-queues", "quorum_status", QUEUE, "--formatter", "json"
-    )
+    proc = docker_exec("rabbitmq-queues", "quorum_status", QUEUE, "--formatter", "json")
     if proc.returncode != 0:
         check(
             False,
@@ -195,6 +219,7 @@ def main():
     elif len(leaders) == 1 and q_leader:
         check(True, "лидер list_queues и quorum_status совпадают", q_leader)
 
+    http_overview()
     return finish()
 
 

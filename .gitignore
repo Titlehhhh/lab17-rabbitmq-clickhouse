@@ -1,31 +1,12 @@
-# Секреты и локальное окружение
 .env
 
-# SSH-ключи стенда ClickHouse (создаются локально)
-vm/ssh/
-*.pem
-*.key
-
-# Данные Hyper-V
-*.vhdx
-*.vhd
-*.avhdx
-vm/images/
-vm/machines/
-vm/seed/
-
-# Python
 __pycache__/
 *.py[cod]
 .venv/
 
-# Логи и артефакты прогонов
 *.log
 logs/
-vm/logs/
-report/
 
-# Системный мусор
 Thumbs.db
 desktop.ini
 .DS_Store

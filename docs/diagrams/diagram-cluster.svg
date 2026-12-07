@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1120 592" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="diagram-cluster-title diagram-cluster-desc" id="diagram-cluster-root">
+        <title id="diagram-cluster-title">Кластер RabbitMQ и репликация orders.q</title>
+        <desc id="diagram-cluster-desc">Кворумная очередь orders.q реплицируется через Raft на три узла: лидер принимает публикацию и подтверждает её после ответа большинства, реплики дописывают журнал, потребитель получает доставку от лидера и отправляет ack.</desc>
+        <defs>
+      <style>#diagram-cluster-root { --color-paper:  #ffffff;
+      --color-ink:    #2d3142;
+      --color-muted:  #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace; }
+      #diagram-cluster-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #diagram-cluster-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#diagram-cluster-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="diagram-cluster-diagram-cluster-arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#4f5d75"/></marker>
+          <marker id="diagram-cluster-diagram-cluster-arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#bf4520"/></marker>
+          <marker id="diagram-cluster-diagram-cluster-arrow-link" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#2e5aa8"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <!-- Cluster zone -->
+        <rect x="216" y="32" width="688" height="506" rx="8" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.02" stroke-opacity="0.10"/>
+        <rect x="456" y="40" width="208" height="20" rx="2" fill="#ffffff"/>
+        <text x="560" y="55" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" letter-spacing="0.14em" text-anchor="middle">КЛАСТЕР · 3 УЗЛА</text>
+
+        <!-- Connections -->
+        <g fill="none" stroke="#4f5d75" stroke-width="1.4">
+          <path d="M174 128 H400" marker-end="url(#diagram-cluster-diagram-cluster-arrow)"/>
+          <path d="M400 160 H174" stroke-dasharray="6,5" marker-end="url(#diagram-cluster-diagram-cluster-arrow)"/>
+          <path d="M720 128 H946" marker-end="url(#diagram-cluster-diagram-cluster-arrow)"/>
+          <path d="M946 160 H720" stroke-dasharray="6,5" marker-end="url(#diagram-cluster-diagram-cluster-arrow)"/>
+          <path d="M520 222 V270 Q520 278 512 278 H400 Q392 278 392 286 V294" marker-end="url(#diagram-cluster-diagram-cluster-arrow)"/>
+          <path d="M600 222 V270 Q600 278 608 278 H720 Q728 278 728 286 V294" marker-end="url(#diagram-cluster-diagram-cluster-arrow)"/>
+        </g>
+
+        <!-- Connection labels -->
+        <g>
+          <rect x="187" y="100" width="180" height="20" rx="2" fill="#ffffff"/>
+          <text x="277" y="115" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">PUBLISH · 5672</text>
+
+          <rect x="187" y="168" width="180" height="20" rx="2" fill="#ffffff"/>
+          <text x="277" y="183" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">CONFIRM 2 ИЗ 3</text>
+
+          <rect x="778" y="100" width="110" height="20" rx="2" fill="#ffffff"/>
+          <text x="833" y="115" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">ДОСТАВКА</text>
+
+          <rect x="809" y="168" width="48" height="20" rx="2" fill="#ffffff"/>
+          <text x="833" y="183" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">ACK</text>
+
+          <rect x="408" y="226" width="96" height="44" rx="2" fill="#ffffff"/>
+          <text x="456" y="245" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">APPEND</text>
+          <text x="456" y="265" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">В ЛОГ</text>
+
+          <rect x="620" y="226" width="96" height="44" rx="2" fill="#ffffff"/>
+          <text x="668" y="245" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">APPEND</text>
+          <text x="668" y="265" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.06em" text-anchor="middle">В ЛОГ</text>
+        </g>
+
+        <!-- Producer -->
+        <g>
+          <rect x="24" y="96" width="150" height="96" rx="6" fill="#ffffff"/>
+          <rect x="24" y="96" width="150" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+          <text x="99" y="140" fill="#2d3142" font-size="26" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Producer</text>
+          <text x="99" y="170" fill="#4f5d75" font-size="20" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">публикует</text>
+        </g>
+
+        <!-- Consumer -->
+        <g>
+          <rect x="946" y="96" width="150" height="96" rx="6" fill="#ffffff"/>
+          <rect x="946" y="96" width="150" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+          <text x="1021" y="140" fill="#2d3142" font-size="26" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Consumer</text>
+          <text x="1021" y="170" fill="#4f5d75" font-size="20" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">потребляет</text>
+        </g>
+
+        <!-- Node 1: leader (focal) -->
+        <g>
+          <rect x="400" y="72" width="320" height="150" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.6" fill-opacity="0.08"/>
+          <text x="412" y="96" fill="#bf4520" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" letter-spacing="0.14em">УЗЕЛ 1 · ЛИДЕР</text>
+
+          <rect x="412" y="102" width="296" height="74" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+          <text x="560" y="130" fill="#2d3142" font-size="26" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">orders.q</text>
+          <text x="560" y="156" fill="#4f5d75" font-size="20" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">quorum · лидер</text>
+
+          <rect x="412" y="184" width="296" height="34" rx="4" fill="#2d3142" fill-opacity="0.05"/>
+          <text x="560" y="207" fill="#4f5d75" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">журнал Raft на диске</text>
+        </g>
+
+        <!-- Node 2: replica -->
+        <g>
+          <rect x="232" y="294" width="320" height="150" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2" stroke-opacity="0.22"/>
+          <text x="244" y="318" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" letter-spacing="0.14em">УЗЕЛ 2 · РЕПЛИКА</text>
+
+          <rect x="244" y="324" width="296" height="74" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+          <text x="392" y="352" fill="#2d3142" font-size="26" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">orders.q</text>
+          <text x="392" y="378" fill="#4f5d75" font-size="20" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">quorum · реплика</text>
+
+          <rect x="244" y="406" width="296" height="34" rx="4" fill="#2d3142" fill-opacity="0.05"/>
+          <text x="392" y="429" fill="#4f5d75" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">журнал Raft на диске</text>
+        </g>
+
+        <!-- Node 3: replica -->
+        <g>
+          <rect x="568" y="294" width="320" height="150" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2" stroke-opacity="0.22"/>
+          <text x="580" y="318" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" font-weight="600" letter-spacing="0.14em">УЗЕЛ 3 · РЕПЛИКА</text>
+
+          <rect x="580" y="324" width="296" height="74" rx="4" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+          <text x="728" y="352" fill="#2d3142" font-size="26" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">orders.q</text>
+          <text x="728" y="378" fill="#4f5d75" font-size="20" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">quorum · реплика</text>
+
+          <rect x="580" y="406" width="296" height="34" rx="4" fill="#2d3142" fill-opacity="0.05"/>
+          <text x="728" y="429" fill="#4f5d75" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">журнал Raft на диске</text>
+        </g>
+
+        <!-- Quorum plaque -->
+        <g>
+          <rect x="460" y="460" width="200" height="66" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.12"/>
+          <text x="560" y="482" fill="#5a6580" font-size="18" font-family="'Geist Mono', ui-monospace, monospace" font-weight="500" letter-spacing="0.14em" text-anchor="middle">КВОРУМ</text>
+          <text x="560" y="512" fill="#2d3142" font-size="26" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">2 ИЗ 3</text>
+        </g>
+
+        <!-- Editorial caption -->
+        <text x="24" y="570" fill="#4f5d75" font-size="20" font-family="'Instrument Serif', 'Noto Serif', serif" font-style="italic">Любой узел принимает публикацию, доставка идёт от лидера.</text>
+      </svg>

@@ -18,6 +18,7 @@ var factory = new ConnectionFactory
     Port = port,
     UserName = Environment.GetEnvironmentVariable("RABBITMQ_USER") ?? "labadmin",
     Password = Environment.GetEnvironmentVariable("RABBITMQ_PASS") ?? "labpass17",
+    AutomaticRecoveryEnabled = false,
 };
 
 await using var connection = await factory.CreateConnectionAsync();
@@ -57,7 +58,15 @@ consumer.ReceivedAsync += async (_, message) =>
         await Task.Delay(delayMs);
     }
 
-    await channel.BasicAckAsync(message.DeliveryTag, multiple: false);
+    try
+    {
+        await channel.BasicAckAsync(message.DeliveryTag, multiple: false);
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine(ex);
+        Environment.Exit(1);
+    }
 
     if (limit > 0 && received >= limit)
     {

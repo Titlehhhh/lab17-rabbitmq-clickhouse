@@ -28,10 +28,20 @@ lab17-rabbitmq-clickhouse/
    ├─ docker-compose.yml
    ├─ rabbitmq.conf
    └─ scripts/
-      ├─ demo_producer.py
-      ├─ demo_consumer.py
-      └─ requirements.txt
+      ├─ demo_producer.cs
+      └─ demo_consumer.cs
 ```
+
+## Запуск
+
+```powershell
+cd rabbitmq
+dotnet run .\scripts\demo_producer.cs -- 5672 50000
+dotnet run .\scripts\demo_consumer.cs -- 5673 5000 20
+```
+
+Скрипты — file-based apps .NET 10+: проект и `.csproj` не нужны, пакет
+`RabbitMQ.Client` подтягивается из директивы `#:package` при первом запуске.
 
 ## Лицензия
 

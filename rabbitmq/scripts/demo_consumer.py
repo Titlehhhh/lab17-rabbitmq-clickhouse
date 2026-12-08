@@ -14,7 +14,8 @@ def main():
     delay_ms = int(sys.argv[3]) if len(sys.argv) > 3 else 0
 
     credentials = pika.PlainCredentials(
-        os.environ["RABBITMQ_USER"], os.environ["RABBITMQ_PASS"]
+        os.environ.get("RABBITMQ_USER", "labadmin"),
+        os.environ.get("RABBITMQ_PASS", "labpass17"),
     )
     connection = pika.BlockingConnection(
         pika.ConnectionParameters(host=HOST, port=port, credentials=credentials)

@@ -16,7 +16,8 @@ def main():
     count = int(sys.argv[2]) if len(sys.argv) > 2 else 1000
 
     credentials = pika.PlainCredentials(
-        os.environ["RABBITMQ_USER"], os.environ["RABBITMQ_PASS"]
+        os.environ.get("RABBITMQ_USER", "labadmin"),
+        os.environ.get("RABBITMQ_PASS", "labpass17"),
     )
     connection = pika.BlockingConnection(
         pika.ConnectionParameters(host=HOST, port=port, credentials=credentials)
@@ -29,6 +30,7 @@ def main():
 
     channel.confirm_delivery()
 
+    step = min(1000, count)
     for i in range(count):
         channel.basic_publish(
             exchange=EXCHANGE,
@@ -39,7 +41,7 @@ def main():
                 content_type="application/json",
             ),
         )
-        if (i + 1) % 1000 == 0:
+        if (i + 1) % step == 0:
             print(f"confirmed {i + 1}/{count}", flush=True)
 
     print(f"PUBLISHED {count}", flush=True)
